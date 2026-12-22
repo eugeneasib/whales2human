@@ -25,6 +25,7 @@ A failed prediction rules out a particular explanation under particular conditio
 | [T-371 · A calf delays her next click](calf-gap.md) | A 20% delay after an adult-like click worsened all 11 scored forecasts on one day. | Verify direct arrivals and compare age classes at the same point in the recipient's rhythm. |
 | [T-559 · Carry the entered gap into the next opening](interrupted-opening.md) | A quarter move raised opening error on all six development dates. | Test against gap two on localized encounters balanced by entry position. |
 | [F02 · A change of call initiates a dive](descent-command.md) | In two compelling examples the listener had already tilted downward. | Look for earlier cues and measure posture as well as depth. |
+| [T02 · Paired depth uncertainty](paired-bits.md) | Adding a shared cue increased held-date loss on all four dates. | Test larger synchronized cohorts with stable roles and richer motion history. |
 | [T-386 · First voice change](first-voice.md) | The reversal lost on 45 separate histories. No later recording had both categories. | Count each prior turn once and check for calls already in progress. |
 | [T01 · More codas before rising](deep-cadence.md) | Two adjacent hits on one date. Even the best common increase saved under .00207. | Require distinct turns and check what a one-second delay changes. |
 | [T02 · A slow click predicts a pause](bleik-clangs.md) | Four of five empty windows contain a close competitor. No qualifying cue. | Count possible histories before assigning speakers and plant delayed copies. |

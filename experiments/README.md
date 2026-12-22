@@ -1506,6 +1506,26 @@ count the CSV or worksheet header as 1. Add one for the S05 workbook.
 The replay prints exclusions and both shifted and unshifted comparisons.
 No manual reassignment is needed.
 
+## Paired depth uncertainty
+
+[T02 · Paired depth uncertainty](../theories/failed/paired-bits.md) · [Plan](paired-bits-plan.md)
+
+CPython 3.12 with NumPy 2.3.5 and SciPy 1.17.0. Use the
+[retagged CSV](../SOURCES.md#s19a-retagged-deployment) in $D and the eight
+[S06 v2](../SOURCES.md#s06-depth-and-posture) files listed in
+[paired-bits.sha256](paired-bits.sha256) in $D/S06. The main script uses
+the existing two_listeners.py. For the independent check only, place
+[this pinned selection script](https://github.com/eugeneasib/whales2human/blob/e3118a7749c5a1074aa17fc5f30e643af3752594/experiments/recount_quiet.py)
+in $D as recount_quiet.py. Its digest is verified before execution.
+
+```sh
+python3 experiments/paired_bits.py "$D/retagged.csv" "$D/S06"
+python3 -I experiments/check_bits.py "$D/recount_quiet.py" "$D/retagged.csv" "$D/S06"
+```
+
+Expect gain −0.05580603 bits, placebo −0.06761305. Both read pressure
+and compute losses independently.
+
 ## Paired orientation
 
 For [T-90](../theories/failed/alignment.md), start with the [S01 CSV](#start-with-one-file)

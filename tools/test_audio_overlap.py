@@ -60,7 +60,8 @@ class Overlap(unittest.TestCase):
         for suffix in ("", ".0", ".0000009"):
             stamp = "1970-01-01T00:00:00" + suffix
             for sign in ("+", "-"):
-                for bad in ("00:60", "00:00:60", "0061", "000099", "24:00"):
+                for bad in ("00:60", "00:00:60", "0061", "000099",
+                            "01:60", "01:00:60", "0160", "010060", "24:00"):
                     with self.subTest(stamp=stamp, offset=sign + bad), self.assertRaises(ao.Fault):
                         ao.ticks(stamp + sign + bad, "offset")
                 expected = (1 if sign == "-" else -1) * 3599 * ao.TICKS

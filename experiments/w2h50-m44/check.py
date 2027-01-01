@@ -150,7 +150,9 @@ def synthetic():
     require((s["removal"],s["change"],s["addition"],s["both"])==(1.5,2,1,2),"planted transitions")
     null,_ = r.audit(before,list(reversed(before)))
     require(all(null[k]==0 for k in ("removal","change","addition","delta","either")),"null")
-    for invalid in ([],before+before):
+    # Every receiver is retained, but the only new overlap was disjoint before.
+    swapped = [case(1,2,0,"disjoint"),case(2,2,3,"disjoint"),case(3,2,5)]
+    for invalid in ([],swapped,before+before):
         try:
             r.audit(before,invalid)
         except ValueError:

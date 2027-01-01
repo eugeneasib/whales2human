@@ -75,6 +75,15 @@ class Overlap(unittest.TestCase):
                                         "--exclude", "target:search")
                         self.assertIn("without target:search: 1 encounters on 1 dates, 0 encounters go", out)
 
+    def test_offset_fields_do_not_carry(self):
+        for fraction in ("", ".0"):
+            start = "1970-01-01T00:00:00" + fraction
+            for offset in ("+00:60", "-01:00:60", "+0060", "-010060"):
+                with self.assertRaises(ao.Fault, msg=start + offset):
+                    ao.ticks(start + offset, "test")
+            self.assertEqual(ao.ticks(start + "+00:59:59", "test"), -3599 * ao.TICKS)
+            self.assertEqual(ao.ticks(start + "-01:30", "test"), 5400 * ao.TICKS)
+
     def test_thirds_of_a_second_do_not_add_up_to_an_overlap(self):
         self.assertIn("used 0.000 of 0.200 s", self.text(["A,0.1,0.3,search,read,,x"], ["A,0.3,0.5,1,d,b,target"], "--all"))
 

@@ -69,6 +69,10 @@ def ticks(text: str, where: str) -> int:
                 whole, digits, zone = match.groups()
                 stamp = whole + (zone or "")
                 fraction = rounded_us(Decimal("0." + digits))
+            # fromisoformat can normalize +00:60 to +01:00 on whole seconds.
+            offset = re.search(r"[+-]\d{2}:?(\d{2})(?::?(\d{2}))?\Z", stamp)
+            if offset and any(int(part) >= 60 for part in offset.groups("00")):
+                raise ValueError
             at = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
             if at.tzinfo is None:
                 raise Fault(f"{where}: the time {text!r} has no zone, add Z for UTC")

@@ -230,7 +230,8 @@ def report(used, windows, names, rules=(), everything=False, summary=None) -> li
     out.append("\nencounters with any nominal logged overlap, by role of the window:" if logged else
                "\nencounters with any earlier use, by role of the window:")
     out += [f"  {r}: {count(out_by(entries, r, {'any'}))}" for r in roles + (["any"] if len(roles) > 1 else [])]
-    open_ = {e["encounter"] for e in entries if e["notes"] or e["near"]}
+    open_ = {e["encounter"] for e in entries
+             if e["notes"] or e["near"] or (logged and e.get("unconfirmed_stream"))}
     if open_:
         out.append(f"  with an open question: {count(open_)}. No overlap found there does not mean unused.")
     if rules:

@@ -1,6 +1,7 @@
 """Recount synthetic held-pair decisions from DIR/held-tails.txt."""
 # SPDX-License-Identifier: MIT
 import argparse
+import json
 from collections import Counter
 from math import isfinite
 from pathlib import Path
@@ -91,10 +92,32 @@ def report(split, cuts, background, target, flags):
                     describe("H-only "+label, new-old, results[left][2])
                     describe("B-only "+label, old-new, results[right][2])
 
+        return results
+
     compare("fixed", {j: cuts[j] for j in (1, 2, 3)}, None)
     compare("matched H B", *match((2, 1), True))
     compare("matched H R", *match((2, 3), True))
-    compare("standalone K U J", *match((2, 1, 3), False), shared=False)
+    thresholds, cost = match((2, 1, 3), False)
+    result = compare("standalone K U J", thresholds, cost, shared=False)
+    return cost, {name: [thresholds[j], len(result[name][0]), len(result[name][1])]
+                  for j, name in enumerate("UKJ", 1)}
+
+
+def verify_standalone(text, cost, counts):
+    """Check the standalone gate omitted from the joint results JSON."""
+    lines = text.splitlines()
+    summary, = [s for s in lines if s.startswith("standalone cost ")]
+    _, _, saved_cost, payload = summary.split(maxsplit=3)
+    if int(saved_cost) != cost or json.loads(payload) != counts:
+        raise ValueError("standalone recount differs from saved scores")
+    passed = counts["K"][1] > max(counts["U"][1], counts["J"][1])
+    joint, = [s for s in lines if s.startswith("joint criteria pass ")]
+    verdict, = [s for s in lines if s.startswith("standalone pass ")]
+    if joint not in ("joint criteria pass True", "joint criteria pass False"):
+        raise ValueError("invalid joint verdict")
+    overall = passed and joint.endswith(" True")
+    if verdict != f"standalone pass {passed} overall pass {overall}":
+        raise ValueError("inconsistent standalone or overall verdict")
 
 
 if __name__ == "__main__":
@@ -102,6 +125,11 @@ if __name__ == "__main__":
         raise RuntimeError("Enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    thresholds, data, replaced = load(parser.parse_args().directory/"held-tails.txt")
+    root = parser.parse_args().directory
+    thresholds, data, replaced = load(root/"held-tails.txt")
+    reports = {part: root/f"held-{part}.txt" for part in ("dev", "check")}
+    check_saved = any(path.exists() for path in reports.values())
     for part in ("dev", "check"):
-        report(part, thresholds, *data[part], replaced)
+        result = report(part, thresholds, *data[part], replaced)
+        if check_saved:
+            verify_standalone(reports[part].read_text(encoding="utf-8"), *result)

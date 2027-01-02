@@ -84,6 +84,17 @@ class TargetSearch(unittest.TestCase):
         self.assertEqual(self.groups(["both,,,search,unknown,,x,0"], ["A,0,10,X,d,b,target,0"], aliases),
                          (set(), {"X"}, set()))
 
+    def test_disjoint_alias_question_count_is_summary_only(self):
+        self.tables(["either,20,30,search,read,,x,0"],
+                    ["A,0,10,X,d,a,target,0"], ["either,A", "either,B"])
+        with contextlib.redirect_stdout(io.StringIO()) as legacy:
+            self.assertEqual(ao.main(self.args), 0)
+        self.assertNotIn("with an open question:", legacy.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as summary:
+            self.assertEqual(ao.main(self.args + ["--summary", "target:search"]), 0)
+        self.assertIn("unresolved (including missing target): 1/1", summary.getvalue())
+        self.assertIn("with an open question: 1 encounters on 1 dates", summary.getvalue())
+
     def test_ambiguous_disjoint_log_cannot_confirm_a_stream(self):
         names = ["either,A", "either,B"]
         target = ["A,0,10,X,d,a,target,0"]
